@@ -1,6 +1,7 @@
 return {
   {
     "coder/claudecode.nvim",
+    enabled = false,
     lazy = false, -- 禁用懒加载，在 Neovim 启动时即初始化配置，避免首次打开按键时使用默认尺寸与未透明高亮
     dependencies = { "folke/snacks.nvim" },
     opts = {

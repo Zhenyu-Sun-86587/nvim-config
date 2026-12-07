@@ -11,7 +11,7 @@ local image_extensions = {
   webp = true,
 }
 
-local function preview_image_in_wezterm()
+local function preview_image()
   local file = vim.api.nvim_buf_get_name(0)
   local extension = file:match("%.([^.]+)$")
 
@@ -20,7 +20,13 @@ local function preview_image_in_wezterm()
     return
   end
 
-  vim.fn.jobstart({ "wezterm", "start", "--new-tab", "--", "wezterm", "imgcat", "--hold", file }, { detach = true })
+  if vim.fn.has("macunix") == 1 then
+    Snacks.image.buf.attach(0, { src = file })
+  elseif vim.fn.executable("wezterm") == 1 then
+    vim.fn.jobstart({ "wezterm", "start", "--new-tab", "--", "wezterm", "imgcat", "--hold", file }, { detach = true })
+  else
+    vim.notify("Image preview requires an available image viewer", vim.log.levels.WARN)
+  end
 end
 
 -- Snacks bottom terminal 高度记忆
@@ -47,11 +53,7 @@ local function find_bottom_terminal()
     if vim.api.nvim_win_is_valid(win) then
       local snacks_win = vim.w[win].snacks_win
 
-      if
-        snacks_win
-        and snacks_win.position == "bottom"
-        and snacks_win.relative == "editor"
-      then
+      if snacks_win and snacks_win.position == "bottom" and snacks_win.relative == "editor" then
         local buf = vim.api.nvim_win_get_buf(win)
 
         if vim.bo[buf].filetype == "snacks_terminal" then
@@ -75,11 +77,7 @@ local function save_terminal_height()
 
   terminal_height = ratio
 
-  pcall(
-    vim.fn.writefile,
-    { string.format("%.6f", ratio) },
-    terminal_height_file
-  )
+  pcall(vim.fn.writefile, { string.format("%.6f", ratio) }, terminal_height_file)
 end
 
 -- 鼠标拖动时 WinResized 会连续触发，做一个简单 debounce
@@ -112,9 +110,13 @@ return {
     "mikavilpas/yazi.nvim",
     cmd = "Yazi",
     init = function()
-      vim.env.YAZI_FILE_ONE = "D:/Git/usr/bin/file.exe"
-      vim.env.PATH = "C:/Users/SZY/AppData/Local/Microsoft/WinGet/Packages/oschwartz10612.Poppler_Microsoft.Winget.Source_8wekyb3d8bbwe/poppler-25.07.0/Library/bin;"
-        .. vim.env.PATH
+      if vim.fn.has("win32") == 1 then
+        vim.env.YAZI_FILE_ONE = "D:/Git/usr/bin/file.exe"
+        vim.env.PATH = "C:/Users/SZY/AppData/Local/Microsoft/WinGet/Packages/oschwartz10612.Poppler_Microsoft.Winget.Source_8wekyb3d8bbwe/poppler-25.07.0/Library/bin;"
+          .. vim.env.PATH
+      elseif vim.fn.has("macunix") == 1 then
+        vim.env.YAZI_FILE_ONE = "/usr/bin/file"
+      end
     end,
     keys = {
       { "<leader>fy", "<cmd>Yazi<cr>", desc = "Yazi File Manager" },
@@ -130,6 +132,7 @@ return {
     "folke/snacks.nvim",
 
     opts = {
+      image = { enabled = true, math = { enabled = false } },
       terminal = {
         win = {
           -- 普通 Snacks terminal 不再交给 Edgy 管
@@ -139,10 +142,7 @@ return {
 
           -- bottom terminal 使用上一次保存的高度
           height = function(win)
-            if
-              win.opts.position == "bottom"
-              and win.opts.relative == "editor"
-            then
+            if win.opts.position == "bottom" and win.opts.relative == "editor" then
               return terminal_height
             end
 
@@ -153,10 +153,7 @@ return {
 
           on_win = function(win)
             -- bottom terminal 作为普通可自由 resize 的 split
-            if
-              win.opts.position == "bottom"
-              and win.opts.relative == "editor"
-            then
+            if win.opts.position == "bottom" and win.opts.relative == "editor" then
               win.opts.wo.winfixheight = false
               vim.wo[win.win].winfixheight = false
             end
@@ -166,10 +163,7 @@ return {
     },
 
     init = function()
-      local group = vim.api.nvim_create_augroup(
-        "SnacksTerminalHeightMemory",
-        { clear = true }
-      )
+      local group = vim.api.nvim_create_augroup("SnacksTerminalHeightMemory", { clear = true })
 
       vim.api.nvim_create_autocmd("WinResized", {
         group = group,
@@ -186,8 +180,8 @@ return {
     keys = {
       {
         "<leader>fI",
-        preview_image_in_wezterm,
-        desc = "Preview Image in WezTerm",
+        preview_image,
+        desc = "Preview Image in Terminal",
       },
     },
   },

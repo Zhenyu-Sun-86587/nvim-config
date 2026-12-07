@@ -18,6 +18,7 @@ return {
   },
   {
     "sphamba/smear-cursor.nvim",
+    enabled = false,
     opts = {
       cursor_color = "#7aa2f7",
       hide_target_hack = false,

@@ -1,3 +1,8 @@
+local is_windows = vim.fn.has("win32") == 1
+local suffix = is_windows and ".exe" or ""
+local c_compiler = vim.fn.has("macunix") == 1 and "clang" or "gcc"
+local cpp_compiler = vim.fn.has("macunix") == 1 and "clang++" or "g++"
+
 return {
   {
     "CRAG666/code_runner.nvim",
@@ -21,23 +26,23 @@ return {
         blend = 0,
       },
       filetype = {
-        python = "python -u",
+        python = is_windows and "python -u" or "python3 -u",
         typescript = "deno run",
         javascript = "node",
         c = {
           "cd $dir &&",
-          "gcc $fileName -o $fileNameWithoutExt.exe &&",
-          "./$fileNameWithoutExt.exe",
+          c_compiler .. " $fileName -o $fileNameWithoutExt" .. suffix .. " &&",
+          "./$fileNameWithoutExt" .. suffix,
         },
         cpp = {
           "cd $dir &&",
-          "g++ $fileName -o $fileNameWithoutExt.exe &&",
-          "./$fileNameWithoutExt.exe",
+          cpp_compiler .. " $fileName -o $fileNameWithoutExt" .. suffix .. " &&",
+          "./$fileNameWithoutExt" .. suffix,
         },
         rust = {
           "cd $dir &&",
-          "rustc $fileName &&",
-          "./$fileNameWithoutExt.exe",
+          "rustc $fileName -o $fileNameWithoutExt" .. suffix .. " &&",
+          "./$fileNameWithoutExt" .. suffix,
         },
       },
     },

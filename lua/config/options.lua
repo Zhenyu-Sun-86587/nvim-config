@@ -10,6 +10,9 @@ vim.opt.expandtab = true
 vim.g.autoformat = false
 vim.g.ai_cmp = false
 
+-- 拼写检查忽略中文等东亚字符，保留英文拼写提示。
+vim.opt.spelllang:append("cjk")
+
 -- Windows PowerShell 核心环境适配（确保终端和子进程 jobstart 执行正常）
 if vim.fn.has("win32") == 1 then
   if vim.fn.executable("pwsh") == 1 then

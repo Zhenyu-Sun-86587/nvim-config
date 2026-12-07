@@ -1,6 +1,7 @@
 return {
   {
-    "Zhenyu-Sun-86587/pi-nvim-window",
+    "carderne/pi-nvim",
+    enabled = false,
     name = "pi-nvim",
     main = "pi-nvim",
     opts = {
