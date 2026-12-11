@@ -25,3 +25,7 @@ vim.keymap.set("x", "p", [["_dP]], { desc = "Paste without overwriting register"
 vim.keymap.set("n", "<leader>h", function()
   Snacks.dashboard()
 end, { desc = "Home Dashboard" })
+
+if vim.fn.has("nvim-0.13") == 1 then
+  vim.keymap.set("n", "<leader>ro", "<cmd>connect<cr>", { desc = "Connect to Neovim server or SSH host" })
+end
